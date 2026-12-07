@@ -11,6 +11,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/coverage/**",
       "apps/api/src/generated/**",
+      "packages/create-thunder-ts/template/**",
       "apps/api/prisma/migrations/**",
     ],
   },
@@ -57,7 +58,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.{js,cjs}"],
+    files: ["**/*.{js,cjs,mjs}"],
     ...tseslint.configs.disableTypeChecked,
   },
 );

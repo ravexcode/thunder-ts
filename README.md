@@ -16,6 +16,7 @@ Unlike Next.js, routing is not driven by the file system. Every frontend route i
 
 ```
 ThunderTS/
+├─ packages/create-thunder-ts/  `pnpm create thunder-ts` CLI
 ├─ packages/core/            @thunderts/core: the framework
 │  └─ src/
 │     ├─ client/             defineRoutes, createApp, createApi, useApi
@@ -38,7 +39,19 @@ ThunderTS/
       └─ main.ts             server entry
 ```
 
-## Install
+## Create an app
+
+```bash
+pnpm create thunder-ts my-app
+cd my-app
+pnpm dev
+```
+
+`npm create thunder-ts@latest my-app` works too. The CLI copies the template, installs dependencies, builds the framework, creates and seeds the database, and makes the first git commit. Options: `--no-install`, `--no-git`, `--no-seed`, `--yes`.
+
+The CLI lives in `packages/create-thunder-ts`. `pnpm pack` there copies this repo's tracked files into `template/` and builds the package.
+
+## Install from this repository
 
 Requires Node 22+ and git. The installer enables pnpm through corepack when it is missing.
 

@@ -8,7 +8,9 @@ export function preset({ environment = "node" } = {}) {
     testEnvironment: environment,
     extensionsToTreatAsEsm: [".ts", ".tsx"],
     testMatch: ["<rootDir>/**/*.test.ts", "<rootDir>/**/*.test.tsx"],
-    testPathIgnorePatterns: ["/node_modules/", "/dist/"],
+    testPathIgnorePatterns: ["/node_modules/", "/dist/", "/template/"],
+    // create-thunder-ts ships a copy of the repo in template/; keep Jest out of it.
+    modulePathIgnorePatterns: ["<rootDir>/template/"],
     // Source uses NodeNext-style "./file.js" imports that point at .ts files.
     moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
     transform: {

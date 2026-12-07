@@ -1,0 +1,26 @@
+{
+  "name": "create-thunder-ts",
+  "version": "0.1.0",
+  "description": "Create a ThunderTS app: Preact + Tailwind frontend, Fastify + Prisma backend, end-to-end types. Usage: pnpm create thunder-ts my-app",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["thunderts", "create", "preact", "fastify", "prisma", "tailwindcss", "typescript", "monorepo", "starter"],
+  "bin": {
+    "create-thunder-ts": "./dist/index.js"
+  },
+  "files": ["dist", "template"],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "sync-template": "node scripts/sync-template.mjs",
+    "prepack": "pnpm build && pnpm sync-template",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
