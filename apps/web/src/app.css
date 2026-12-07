@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-thunder-50: #fefce8;
+  --color-thunder-400: #facc15;
+  --color-thunder-500: #eab308;
+  --color-thunder-600: #ca8a04;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "thunderts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ThunderTS: a Next.js-style full-stack monorepo framework. Preact + Tailwind on the front, Fastify + Prisma on the back.",
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @thunderts/core build && pnpm --parallel --filter @thunderts/core --filter \"./apps/**\" dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @thunderts/api start",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @thunderts/api db:migrate",
+    "db:studio": "pnpm --filter @thunderts/api db:studio"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

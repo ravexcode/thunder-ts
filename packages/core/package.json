@@ -1,0 +1,53 @@
+{
+  "name": "@thunderts/core",
+  "version": "0.1.0",
+  "description": "ThunderTS framework core: file-declared routes (routes.ts) and endpoints (api/endpoints.ts).",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
+    },
+    "./types": {
+      "types": "./dist/shared/types.d.ts",
+      "default": "./dist/shared/types.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/static": "^11.0.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "fastify": "^5.12.8",
+    "preact-iso": "^2.12.2",
+    "preact-render-to-string": "^6.8.3"
+  },
+  "peerDependencies": {
+    "preact": "^11.3.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@types/node": "^26.6.11",
+    "preact": "^11.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
