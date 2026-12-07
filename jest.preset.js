@@ -1,0 +1,34 @@
+// Shared Jest settings. Tests run as native ES modules (the repo is "type": "module"),
+// TypeScript and TSX are compiled by SWC, so no TypeScript compiler API is needed.
+
+/** @param {{ environment?: "node" | "jsdom" }} [options] */
+export function preset({ environment = "node" } = {}) {
+  /** @type {import("jest").Config} */
+  const config = {
+    testEnvironment: environment,
+    extensionsToTreatAsEsm: [".ts", ".tsx"],
+    testMatch: ["<rootDir>/**/*.test.ts", "<rootDir>/**/*.test.tsx"],
+    testPathIgnorePatterns: ["/node_modules/", "/dist/"],
+    // Source uses NodeNext-style "./file.js" imports that point at .ts files.
+    moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
+    transform: {
+      "^.+\\.(t|j)sx?$": [
+        "@swc/jest",
+        {
+          jsc: {
+            parser: { syntax: "typescript", tsx: true },
+            target: "es2023",
+            transform: { react: { runtime: "automatic", importSource: "preact" } },
+          },
+          module: { type: "es6" },
+        },
+      ],
+    },
+    collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/generated/**", "!src/**/*.d.ts"],
+  };
+  if (environment === "jsdom") {
+    // Load the browser build of packages such as preact.
+    config.testEnvironmentOptions = { customExportConditions: ["browser", "import", "default"] };
+  }
+  return config;
+}

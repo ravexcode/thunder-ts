@@ -7,7 +7,8 @@ A Next.js-style, full-stack TypeScript monorepo framework.
 | Frontend | Preact 11 + TailwindCSS 4, built with Vite 8 |
 | Backend | Fastify 5 + Prisma 7 (SQLite by default) |
 | Language | TypeScript 7 |
-| Tooling | pnpm workspaces |
+| Tooling | pnpm workspaces, Jest 30, ESLint 10 with type-aware rules |
+| Template | Golden Dark: gold accents on near-black |
 
 Unlike Next.js, routing is not driven by the file system. Every frontend route is declared in **`routes.ts`**, and every backend endpoint is declared in **`api/endpoints.ts`**. One place to look, one place to change. Endpoint types flow to the frontend, so API calls are checked end to end.
 
@@ -37,15 +38,43 @@ ThunderTS/
       └─ main.ts             server entry
 ```
 
-## Quick start
+## Install
 
-Requires Node 22+ and pnpm.
+Requires Node 22+ and git. The installer enables pnpm through corepack when it is missing.
+
+The repository is private, so sign in to GitHub first (`gh auth login`).
+
+**New project** (clone, install, set up the database, and start a fresh git history):
 
 ```bash
-pnpm install
-cp apps/api/.env.example apps/api/.env
-pnpm db:migrate          # create the SQLite DB and the Prisma client
-pnpm --filter @thunderts/api db:seed
+gh api repos/ravexcode/thunder-ts/contents/scripts/install.sh -H "Accept: application/vnd.github.raw" \
+  | bash -s -- my-app --fresh
+```
+
+**Existing checkout:**
+
+```bash
+git clone https://github.com/ravexcode/thunder-ts.git && cd thunder-ts
+pnpm bootstrap           # same as: bash scripts/install.sh
+```
+
+**Windows (PowerShell):**
+
+```powershell
+./scripts/install.ps1                         # inside a checkout
+./install.ps1 -Target my-app -Fresh           # new project
+```
+
+| Installer option | Effect |
+| --- | --- |
+| `--fresh` | Start a new git history, so the clone becomes your own project |
+| `--no-seed` | Skip the demo data |
+| `--check` | Run typecheck, lint and tests after installing |
+| `--repo URL` | Clone from another repository (a fork, or an SSH URL) |
+
+The installer copies `apps/api/.env.example` to `.env`, builds `@thunderts/core`, generates the Prisma client, applies the migrations and seeds demo data. Then:
+
+```bash
 pnpm dev                 # web on :3000, API on :3001
 ```
 
@@ -128,9 +157,45 @@ Missing params, wrong bodies and unknown endpoints are compile errors. `Date` fi
 | `pnpm dev` | Build core, then run core (watch), web and API together |
 | `pnpm build` | Build core, API (`tsc`) and web (`vite build`) |
 | `pnpm start` | Run the built API. It also serves `apps/web/dist` with SPA fallback |
-| `pnpm typecheck` | Typecheck every package |
+| `pnpm typecheck` | Typecheck every package with TypeScript 7 |
+| `pnpm lint` | ESLint with type-aware rules (`lint:fix` to autofix) |
+| `pnpm test` | Jest for every package (`test:watch`, `test:coverage`) |
+| `pnpm check` | typecheck, lint and test |
+| `pnpm bootstrap` | Run the installer in this checkout |
 | `pnpm db:migrate` | `prisma migrate dev` |
 | `pnpm db:studio` | Prisma Studio |
+
+## Testing
+
+Jest 30 runs every workspace from the root `jest.config.js`. Tests run as native ES modules, and SWC compiles TypeScript and TSX.
+
+| Workspace | Environment | What the tests cover |
+| --- | --- | --- |
+| `packages/core/test` | node | Server: routing, validation, errors, static fallback. Typed API client |
+| `apps/api/test` | node | Every endpoint against a throwaway SQLite DB (`test.db`, rebuilt per run) |
+| `apps/web/test` | jsdom | UI components and `routes.ts` pages, with Testing Library |
+
+Import test helpers from `@jest/globals`:
+
+```ts
+import { describe, expect, it } from "@jest/globals";
+```
+
+## Linting and type checks
+
+`eslint.config.js` uses `typescript-eslint`'s `recommendedTypeChecked` and `stylisticTypeChecked` sets. These rules run the TypeScript checker, so they catch floating promises, unsafe `any` and misused async callbacks.
+
+TypeScript 7 is the native compiler and has no JavaScript API. `.pnpmfile.cjs` gives the typescript-eslint packages Microsoft's `@typescript/typescript6` API package instead. The rest of the repo compiles with TypeScript 7.
+
+## Golden Dark template
+
+The web app ships with a gold-on-dark design system. Visit `/ui` for the live kit.
+
+- **Tokens:** `apps/web/src/app.css`. `gold-50`–`gold-950` for accents, `ink-50`–`ink-950` for dark surfaces and text, plus `shadow-glow`.
+- **Utilities:** `text-gold-gradient` for headlines and `border-gold-fade` for dividers.
+- **Components:** `apps/web/src/components/ui`. `Button` (primary, secondary, ghost, danger; sm/md/lg; loading; renders a link when given `href`), `Card`, `Input` (with label), `Badge`, `Alert`, `Spinner`.
+
+To re-theme the app, change the `gold` and `ink` values in `app.css`. Every component reads them.
 
 ## Production
 

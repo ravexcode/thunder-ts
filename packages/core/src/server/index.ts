@@ -119,11 +119,12 @@ export async function createServer(options: ThunderServerOptions): Promise<Fasti
   });
 
   await app.register(
-    async (api) => {
+    (api, _opts, done) => {
       for (const [key, def] of Object.entries(options.endpoints)) {
         const { method, url } = parseKey(key);
         api.route({ method, url, handler: toFastifyHandler(def) });
       }
+      done();
     },
     { prefix },
   );
@@ -205,7 +206,7 @@ function isValidationError(error: unknown): error is { issues: unknown } {
     typeof error === "object" &&
     error !== null &&
     "issues" in error &&
-    Array.isArray((error as { issues: unknown }).issues)
+    Array.isArray((error).issues)
   );
 }
 
@@ -217,7 +218,7 @@ function parseKey(key: string): { method: Method; url: string } {
       `[thunderts] Invalid endpoint key "${key}". Use "METHOD /path" with one of ${HTTP_METHODS.join(", ")}.`,
     );
   }
-  return { method, url: match[2]! };
+  return { method, url: match[2] };
 }
 
 function normalizePrefix(prefix: string): string {

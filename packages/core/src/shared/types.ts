@@ -22,7 +22,7 @@ type ParamNames<P extends string> = P extends `${string}:${infer Name}/${infer R
     : never;
 
 /** `"/users/:id/posts/:postId"` gives `{ id: string; postId: string }`. */
-export type PathParams<P extends string> = Simplify<{ [K in ParamNames<P>]: string }>;
+export type PathParams<P extends string> = Simplify<Record<ParamNames<P>, string>>;
 
 /** A validator: a plain function or any object with `parse()` (Zod, Valibot pipes, ArkType...). */
 export type Parser<T> = ((input: unknown) => T) | { parse(input: unknown): T };

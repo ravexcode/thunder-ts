@@ -1,32 +1,53 @@
 import type { PageProps } from "@thunderts/core/client";
+import { Alert, Badge, Button, Card, CardText, CardTitle, Spinner } from "../../components/ui";
 import { useApi } from "../../lib/api";
 
 export default function UserPage({ params }: PageProps<{ id: string }>) {
   const { data: user, error, loading } = useApi("GET /users/:id", { params: { id: params.id } });
 
-  if (loading) return <p class="text-zinc-500">Loading…</p>;
-  if (error || !user) return <p class="text-red-400">{error?.message ?? "Not found"}</p>;
+  if (loading) return <Spinner />;
+  if (error || !user) {
+    return (
+      <div class="space-y-4">
+        <Alert tone="danger" title="User not found">
+          {error?.message}
+        </Alert>
+        <Button href="/users" variant="ghost" size="sm">
+          ← All users
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <article class="space-y-6">
-      <a href="/users" class="text-sm text-zinc-400 hover:text-zinc-200">
+    <article class="space-y-8">
+      <Button href="/users" variant="ghost" size="sm">
         ← All users
-      </a>
-      <header>
-        <h1 class="text-3xl font-bold">{user.name}</h1>
-        <p class="text-zinc-400">{user.email}</p>
-        <p class="text-xs text-zinc-500">Joined {new Date(user.createdAt).toLocaleDateString()}</p>
+      </Button>
+      <header class="flex items-center gap-5">
+        <span class="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-gold-300 to-gold-600 text-2xl font-bold text-ink-950 shadow-glow">
+          {user.name.charAt(0)}
+        </span>
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight">{user.name}</h1>
+          <p class="text-ink-400">{user.email}</p>
+          <p class="text-xs text-ink-500">Joined {new Date(user.createdAt).toLocaleDateString()}</p>
+        </div>
       </header>
-      <h2 class="text-xl font-semibold">Posts</h2>
-      {user.posts.length === 0 && <p class="text-zinc-500">No posts yet.</p>}
-      <ul class="space-y-3">
+
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold text-gold-200">Posts</h2>
+        {user.posts.length === 0 && <p class="text-sm text-ink-500">No posts yet.</p>}
         {user.posts.map((post) => (
-          <li key={post.id} class="rounded-lg border border-zinc-800 p-4">
-            <h3 class="font-semibold">{post.title}</h3>
-            <p class="text-sm text-zinc-400">{post.body}</p>
-          </li>
+          <Card key={post.id}>
+            <div class="flex items-start justify-between gap-4">
+              <CardTitle>{post.title}</CardTitle>
+              <Badge tone={post.published ? "gold" : "neutral"}>{post.published ? "Published" : "Draft"}</Badge>
+            </div>
+            <CardText>{post.body}</CardText>
+          </Card>
         ))}
-      </ul>
+      </section>
     </article>
   );
 }

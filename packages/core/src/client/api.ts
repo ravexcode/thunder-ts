@@ -71,7 +71,7 @@ export function createApi<E>(options: ApiClientOptions = {}) {
     const o = (opts ?? {}) as {
       params?: Record<string, string>;
       body?: unknown;
-      query?: Record<string, unknown>;
+      query?: Record<string, string | number | boolean | undefined>;
       headers?: Record<string, string>;
       signal?: AbortSignal;
     };
@@ -135,7 +135,9 @@ export function createApi<E>(options: ApiClientOptions = {}) {
           setState((s) => ({ ...s, error: error as Error, loading: false }));
         }
       },
-      [depKey],
+      // Refetch when the serialized options change; argsRef holds the latest values.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [key, depKey],
     );
 
     useEffect(() => {

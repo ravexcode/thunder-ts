@@ -62,7 +62,7 @@ function TitleSync({ config }: { config: RoutesConfig }) {
     const template = config.titleTemplate ?? "%s";
     const title = match?.title;
     document.title = title ? template.replace("%s", title) : (config.defaultTitle ?? document.title);
-  }, [path]);
+  }, [path, config]);
   return null;
 }
 
@@ -109,7 +109,10 @@ function PageBoundary({
   fallback?: RoutesConfig["error"];
   children: ComponentChildren;
 }) {
-  const [error, reset] = useErrorBoundary((e) => console.error("[thunderts]", e));
+  const [error, reset] = useErrorBoundary((e: unknown) => console.error("[thunderts]", e)) as [
+    unknown,
+    () => void,
+  ];
   if (error) {
     return Fallback ? <Fallback error={error} reset={reset} /> : <p>Something went wrong.</p>;
   }
@@ -127,7 +130,7 @@ function DefaultNotFound() {
 /** Same matching rules as preact-iso, used only for titles. */
 function matches(pattern: string, path: string): boolean {
   const p = pattern.split("/").filter(Boolean);
-  const u = path.split("?")[0]!.split("/").filter(Boolean);
+  const u = path.split("?")[0].split("/").filter(Boolean);
   for (let i = 0; i < Math.max(p.length, u.length); i++) {
     const seg = p[i];
     if (seg === undefined) return false;

@@ -15,6 +15,7 @@ export default defineRoutes({
     { path: "/", page: () => import("./pages/home"), title: "Home" },
     { path: "/users", page: () => import("./pages/users/index"), title: "Users" },
     { path: "/users/:id", page: () => import("./pages/users/[id]"), title: "User" },
+    { path: "/ui", page: () => import("./pages/ui"), title: "UI kit" },
   ],
   notFound: () => import("./pages/not-found"),
 });

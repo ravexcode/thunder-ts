@@ -14,9 +14,27 @@
     "start": "pnpm --filter @thunderts/api start",
     "typecheck": "pnpm -r typecheck",
     "db:migrate": "pnpm --filter @thunderts/api db:migrate",
-    "db:studio": "pnpm --filter @thunderts/api db:studio"
+    "db:studio": "pnpm --filter @thunderts/api db:studio",
+    "test": "pnpm --filter @thunderts/core build && NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
+    "test:coverage": "pnpm --filter @thunderts/core build && NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "bootstrap": "bash scripts/install.sh"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "typescript": "^7.0.2",
+    "typescript-eslint": "^8.74.0"
   }
 }
