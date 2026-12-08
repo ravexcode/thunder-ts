@@ -27,7 +27,7 @@ describe("routes.ts", () => {
 
   it("renders the home page inside the layout", async () => {
     visit("/");
-    expect(await screen.findByText(/struck by lightning/)).toBeInTheDocument();
+    expect(await screen.findByText(/lightning fast/)).toBeInTheDocument();
     expect(await screen.findByText(/API online/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   });

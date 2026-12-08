@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { ApiError } from "@thunderts/core/client";
-import { Alert, Badge, Button, Card, Input, Spinner } from "../../components/ui";
+import { Alert, Badge, Button, Card, Input, Spinner } from "@thunderts/ui";
 import { api, useApi } from "../../lib/api";
 
 export default function Users() {
@@ -30,10 +30,10 @@ export default function Users() {
     <section class="space-y-8">
       <header class="flex items-end justify-between">
         <div>
-          <h1 class="text-3xl font-bold tracking-tight">Users</h1>
-          <p class="text-sm text-ink-400">Stored with Prisma, served by Fastify.</p>
+          <h1 class="text-silver text-4xl font-bold">Users</h1>
+          <p class="text-sm text-ink-300">Stored with Prisma, served by Fastify.</p>
         </div>
-        {users.data && <Badge>{users.data.length} total</Badge>}
+        {users.data && <Badge tone="gold">{users.data.length} total</Badge>}
       </header>
 
       <Card>
@@ -62,12 +62,12 @@ export default function Users() {
       {users.error && <Alert tone="danger" title="Could not load users">{users.error.message}</Alert>}
 
       {users.data && (
-        <ul class="divide-y divide-ink-800 overflow-hidden rounded-xl border border-ink-800 bg-ink-900/60">
+        <ul class="divide-y glass divide-white/10 overflow-hidden rounded-[var(--radius-glass)]">
           {users.data.map((user) => (
             <li key={user.id}>
-              <a href={`/users/${user.id}`} class="flex items-center justify-between px-5 py-4 transition hover:bg-ink-850">
+              <a href={`/users/${user.id}`} class="flex items-center justify-between px-5 py-4 transition hover:bg-white/5">
                 <span class="flex items-center gap-3">
-                  <span class="grid size-9 place-items-center rounded-full bg-gold-950 text-sm font-semibold text-gold-300 ring-1 ring-gold-800">
+                  <span class="grid size-9 place-items-center rounded-full bg-gold-400/15 text-sm font-semibold text-gold-200 ring-1 ring-gold-400/30">
                     {user.name.charAt(0)}
                   </span>
                   <span>
@@ -75,7 +75,7 @@ export default function Users() {
                     <span class="block text-xs text-ink-500">{user.email}</span>
                   </span>
                 </span>
-                <Badge tone="neutral">
+                <Badge tone="glass">
                   {user._count.posts} {user._count.posts === 1 ? "post" : "posts"}
                 </Badge>
               </a>

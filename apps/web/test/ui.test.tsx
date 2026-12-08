@@ -1,17 +1,17 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/preact";
-import { Alert, Badge, Button, Input } from "../src/components/ui";
+import { Alert, Badge, Button, Input } from "@thunderts/ui";
 
 describe("Button", () => {
   it("renders a gold primary button by default", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
-    expect(button.className).toContain("from-gold-300");
+    expect(button.className).toContain("from-gold-200");
   });
 
   it("renders a link when given href", () => {
     render(
-      <Button href="/users" variant="secondary">
+      <Button href="/users" variant="glass">
         Users
       </Button>,
     );

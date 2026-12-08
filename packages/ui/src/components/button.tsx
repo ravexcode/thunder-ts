@@ -1,21 +1,22 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentChildren } from "preact";
-import { cx } from "../../lib/cx";
+import { cx } from "../cx";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "light" | "glass" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-gradient-to-b from-gold-300 to-gold-500 text-ink-950 shadow-glow hover:from-gold-200 hover:to-gold-400",
-  secondary: "border border-gold-700/60 bg-ink-850 text-gold-200 hover:border-gold-500 hover:bg-ink-800",
-  ghost: "text-ink-300 hover:bg-ink-800 hover:text-gold-200",
-  danger: "border border-red-900 bg-red-950/40 text-red-300 hover:bg-red-950/70",
+    "bg-gradient-to-b from-gold-200 via-gold-300 to-gold-500 text-ink-950 shadow-glow hover:brightness-110",
+  light: "bg-white text-ink-950 shadow-[0_8px_30px_-8px_rgb(255_255_255/0.45)] hover:bg-ink-100",
+  glass: "glass-subtle text-ink-50 hover:bg-white/10",
+  ghost: "text-ink-300 hover:bg-white/5 hover:text-white",
+  danger: "border border-red-500/30 bg-red-500/10 text-red-200 backdrop-blur hover:bg-red-500/20",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
-  lg: "h-12 px-6 text-base",
+  sm: "h-8 px-3.5 text-xs",
+  md: "h-10 px-5 text-sm",
+  lg: "h-12 px-7 text-base",
 };
 
 interface BaseProps {
@@ -31,8 +32,8 @@ export type LinkButtonProps = BaseProps & AnchorHTMLAttributes<HTMLAnchorElement
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", extra?: string) {
   return cx(
-    "inline-flex select-none items-center justify-center gap-2 rounded-lg font-semibold transition",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex select-none items-center justify-center gap-2 rounded-full font-medium transition duration-200",
+    "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     extra,
@@ -66,6 +67,31 @@ export function Button(props: ButtonProps | LinkButtonProps) {
       onClick={loading ? undefined : buttonProps.onClick}
     >
       {content}
+    </button>
+  );
+}
+
+/** Square glass button for icons (social links, toolbar actions). Needs an aria-label. */
+export function IconButton({
+  label,
+  href,
+  children,
+  onClick,
+}: {
+  label: string;
+  href?: string;
+  children: ComponentChildren;
+  onClick?: () => void;
+}) {
+  const classes =
+    "glass-subtle grid size-9 place-items-center rounded-xl text-ink-200 transition hover:bg-white/10 hover:text-white";
+  return href ? (
+    <a href={href} aria-label={label} class={classes} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+      {children}
+    </a>
+  ) : (
+    <button type="button" aria-label={label} class={classes} onClick={onClick}>
+      {children}
     </button>
   );
 }

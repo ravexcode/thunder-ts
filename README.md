@@ -8,7 +8,8 @@ A Next.js-style, full-stack TypeScript monorepo framework.
 | Backend | Fastify 5 + Prisma 7 (SQLite by default) |
 | Language | TypeScript 7 |
 | Tooling | pnpm workspaces, Jest 30, ESLint 10 with type-aware rules |
-| Template | Golden Dark: gold accents on near-black |
+| Design | Golden Glass: frosted glass over a black canvas lit by gold (`packages/ui`) |
+| Docs | Documentation site in `apps/docs` (http://localhost:3002) |
 
 Unlike Next.js, routing is not driven by the file system. Every frontend route is declared in **`routes.ts`**, and every backend endpoint is declared in **`api/endpoints.ts`**. One place to look, one place to change. Endpoint types flow to the frontend, so API calls are checked end to end.
 
@@ -17,12 +18,14 @@ Unlike Next.js, routing is not driven by the file system. Every frontend route i
 ```
 ThunderTS/
 ├─ packages/create-thunder-ts/  `pnpm create thunder-ts` CLI
+├─ packages/ui/              @thunderts/ui: Golden Glass design system
 ├─ packages/core/            @thunderts/core: the framework
 │  └─ src/
 │     ├─ client/             defineRoutes, createApp, createApi, useApi
 │     ├─ server/             defineEndpoints, endpoint, createServer, HttpError
 │     ├─ vite/               thunder() Vite plugin (Preact + Tailwind + /api proxy)
 │     └─ shared/types.ts     types shared by both sides
+├─ apps/docs/                documentation site (Markdown in src/content)
 ├─ apps/web/                 frontend
 │  └─ src/
 │     ├─ routes.ts           ← all routes
@@ -167,7 +170,7 @@ Missing params, wrong bodies and unknown endpoints are compile errors. `Date` fi
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Build core, then run core (watch), web and API together |
+| `pnpm dev` | Build core, then run core (watch), web (3000), API (3001) and docs (3002) |
 | `pnpm build` | Build core, API (`tsc`) and web (`vite build`) |
 | `pnpm start` | Run the built API. It also serves `apps/web/dist` with SPA fallback |
 | `pnpm typecheck` | Typecheck every package with TypeScript 7 |
@@ -200,15 +203,18 @@ import { describe, expect, it } from "@jest/globals";
 
 TypeScript 7 is the native compiler and has no JavaScript API. `.pnpmfile.cjs` gives the typescript-eslint packages Microsoft's `@typescript/typescript6` API package instead. The rest of the repo compiles with TypeScript 7.
 
-## Golden Dark template
+## Golden Glass design
 
-The web app ships with a gold-on-dark design system. Visit `/ui` for the live kit.
+Frosted glass panels over a black canvas lit by gold and ember light. The design system lives in `packages/ui` and is shared by the web app and the docs. Visit `/ui` in the web app for the live kit.
 
-- **Tokens:** `apps/web/src/app.css`. `gold-50`–`gold-950` for accents, `ink-50`–`ink-950` for dark surfaces and text, plus `shadow-glow`.
-- **Utilities:** `text-gold-gradient` for headlines and `border-gold-fade` for dividers.
-- **Components:** `apps/web/src/components/ui`. `Button` (primary, secondary, ghost, danger; sm/md/lg; loading; renders a link when given `href`), `Card`, `Input` (with label), `Badge`, `Alert`, `Spinner`.
+- **Tokens and utilities:** `packages/ui/src/theme.css`. `gold`, `ember` and `ink` scales, Poppins and JetBrains Mono, plus `glass`, `glass-subtle`, `text-silver`, `text-gold-gradient` and `text-watermark`.
+- **Components:** `Backdrop`, `Watermark`, `Card`, `Button`, `IconButton`, `Input`, `Badge`, `Alert`, `Spinner`.
 
-To re-theme the app, change the `gold` and `ink` values in `app.css`. Every component reads them.
+To re-theme every app, change the color values in `theme.css`.
+
+## Docs
+
+`apps/docs` is a ThunderTS app that documents ThunderTS. Pages are Markdown files in `apps/docs/src/content`, and the sidebar order lives in `src/lib/nav.ts`. It has search (press `/`), an "On this page" list and copy buttons on code blocks.
 
 ## Production
 

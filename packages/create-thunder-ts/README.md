@@ -17,7 +17,7 @@ pnpm dev
 - `packages/core`: the ThunderTS framework, included in your repo.
 - Typed API calls from the frontend, checked at compile time.
 - Jest tests, type-aware ESLint, TypeScript 7, and a CI workflow.
-- The Golden Dark template: gold accents on near-black, with a UI kit at `/ui`.
+- The Golden Glass design system: frosted glass over a black canvas lit by gold, with a UI kit at `/ui`.
 
 ## Options
 

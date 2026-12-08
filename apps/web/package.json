@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@thunderts/core": "workspace:*",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "@thunderts/ui": "workspace:*"
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",

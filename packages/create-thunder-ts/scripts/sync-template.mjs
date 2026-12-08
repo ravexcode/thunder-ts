@@ -12,6 +12,7 @@ const out = path.join(pkgDir, "template");
 /** Repo files that belong to ThunderTS itself, not to a generated app. */
 const EXCLUDE = [
   /^packages\/create-thunder-ts\//,
+  /^apps\/docs\//,
   /^scripts\/install\.(sh|ps1)$/,
 ];
 
@@ -64,14 +65,25 @@ const edit = (file, fn) => {
   const full = path.join(out, file);
   fs.writeFileSync(full, fn(fs.readFileSync(full, "utf8")));
 };
-edit("jest.config.js", (s) => s.replace(/\s*"<rootDir>\/packages\/create-thunder-ts",/, ""));
+edit("jest.config.js", (s) =>
+  s.replace(/\s*"<rootDir>\/packages\/create-thunder-ts",/, "").replace(/,\s*"<rootDir>\/apps\/docs"/, ""),
+);
 edit("eslint.config.js", (s) => s.replace(/\s*"packages\/create-thunder-ts\/template\/\*\*",/, ""));
-edit("pnpm-lock.yaml", (s) => s.replace(/\n {2}packages\/create-thunder-ts:\n(?: {4,}.*\n|\n(?= {4}))*/, "\n"));
+edit("pnpm-lock.yaml", (s) =>
+  s
+    .replace(/\n {2}packages\/create-thunder-ts:\n(?: {4,}.*\n|\n(?= {4}))*/, "\n")
+    .replace(/\n {2}apps\/docs:\n(?: {4,}.*\n|\n(?= {4}))*/, "\n"),
+);
 // The README's install section is about this repo; a generated app is already installed.
 edit("README.md", (s) =>
   s
     .replace(/## Install\n[\s\S]*?(?=## Routes)/, GETTING_STARTED)
-    .replace(/^\| `pnpm bootstrap` .*\n/m, ""),
+    .replace(/^\| `pnpm bootstrap` .*\n/m, "")
+    // The docs site stays in the ThunderTS repo.
+    .replace(/## Docs\n[\s\S]*?(?=## )/, "")
+    .replace(/^.*apps\/docs.*\n/gm, "")
+    .replace(", API (3001) and docs (3002)", " and API (3001)")
+    .replace(" and is shared by the web app and the docs", ""),
 );
 
 console.log(`template: ${files.length} files copied to ${path.relative(process.cwd(), out) || "."}`);
