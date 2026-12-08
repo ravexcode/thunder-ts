@@ -194,7 +194,65 @@ Precedence, lowest first: `metadata` in `routes.ts`, a route's `metadata` and `t
 
 Tags in `index.html` are updated in place and restored when a page stops setting them.
 
-The app renders in the browser, so crawlers that do not run JavaScript only see `index.html`. Put the site-wide description and Open Graph tags there too.
+`vite build` also writes these tags into each prerendered page, so crawlers and link previews see them without running JavaScript. See below.
+
+## SEO: prerendering
+
+`vite build` renders every route to static HTML, like static pages in Next.js. Each page gets its own file with real content and its title, description, canonical link and Open Graph tags in `<head>`. In the browser, Preact hydrates that HTML instead of rendering it again.
+
+```
+dist/index.html              /
+dist/users/index.html        /users
+dist/docs/routing/index.html /docs/routing   (from generateStaticParams)
+dist/200.html                plain app shell, for URLs that were not prerendered
+dist/404.html                the notFound page
+dist/sitemap.xml             every prerendered URL (needs siteUrl)
+dist/robots.txt              unless public/robots.txt exists
+```
+
+Routes without params are prerendered automatically. For dynamic routes, list the params, like `generateStaticParams` in Next.js:
+
+```ts
+{
+  path: "/docs/:slug",
+  page: () => import("./pages/doc"),
+  generateStaticParams: () => pages.map((p) => ({ slug: p.slug })),
+},
+```
+
+Set the public URL so canonical links, `og:url` and the sitemap use absolute URLs:
+
+```ts
+thunder({ siteUrl: "https://docs.example.com" })
+```
+
+Or set `THUNDER_SITE_URL` at build time. On Vercel, the production URL is used when neither is set.
+
+| Option | Effect |
+| --- | --- |
+| `prerender: false` | Turn prerendering off: a plain single-page app |
+| `prerender: { paths: ["/about"] }` | Render extra paths |
+| `prerender: { routes: "src/app-routes.ts" }` | Another routes file. Default `src/routes.ts` |
+| `{ prerender: false }` on a route | Skip that route |
+
+Prerendering runs no effects, so data loaded with `useApi` shows its loading state in the static HTML and loads in the browser. Content that search engines must see should come from imports, like the docs' Markdown, not from API calls.
+
+`pnpm start` serves `dist/<path>/index.html` when it exists and `200.html` for every other app URL.
+
+## Static files: public/
+
+Files in `apps/web/public` are served at the site root and copied into `dist` as they are, like the `public` folder in Next.js:
+
+```
+apps/web/public/favicon.svg   → /favicon.svg
+apps/web/public/images/hero.jpg → /images/hero.jpg
+```
+
+```tsx
+<ThunderImage src="/images/hero.jpg" alt="Hero" width={1200} height={630} preload />
+```
+
+Use `public` for files with fixed names, such as favicons, `robots.txt` and Open Graph images. Images imported from `src` (`import hero from "@/assets/hero.jpg"`) get hashed names and long caching instead.
 
 ## Environment variables
 

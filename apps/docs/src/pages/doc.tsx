@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from "preact/hooks";
-import type { PageProps } from "@thunderts/core/client";
+import { useMetadata, type PageProps } from "@thunderts/core/client";
 import { Button } from "@thunderts/ui";
 import { getSource } from "../lib/content";
-import { renderMarkdown } from "../lib/markdown";
+import { describe, renderMarkdown } from "../lib/markdown";
 import { neighbours, pages } from "../lib/nav";
 import NotFound from "./not-found";
 
@@ -13,10 +13,11 @@ export default function DocPage({ params }: PageProps<{ slug: string }>) {
   const { prev, next } = neighbours(params.slug);
   const navTitle = pages.find((p) => p.slug === params.slug)?.title;
 
-  useEffect(() => {
-    if (doc) document.title = `${navTitle ?? doc.title} · ThunderTS Docs`;
-    window.scrollTo({ top: 0 });
-  }, [doc, navTitle]);
+  useMetadata({
+    title: navTitle ?? doc?.title,
+    description: source ? describe(source) : undefined,
+    openGraph: { type: "article" },
+  });
 
   // Copy buttons on code blocks.
   useEffect(() => {

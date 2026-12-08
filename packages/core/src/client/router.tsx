@@ -1,5 +1,5 @@
 import type { ComponentChildren, ComponentType } from "preact";
-import { render } from "preact";
+import { hydrate, render } from "preact";
 import { useEffect, useErrorBoundary, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ErrorBoundary, LocationProvider, Route, Router, lazy, useLocation } from "preact-iso";
 import {
@@ -34,6 +34,13 @@ export interface RouteDef {
   title?: string;
   /** Metadata for this route. The page's own `export const metadata` wins over it. */
   metadata?: Metadata;
+  /**
+   * Params of a dynamic route to prerender at build time, like Next.js `generateStaticParams`.
+   * `/docs/:slug` with `() => [{ slug: "intro" }]` writes `/docs/intro/index.html`.
+   */
+  generateStaticParams?: () => Record<string, string>[] | Promise<Record<string, string>[]>;
+  /** `false` skips this route when prerendering. Default `true` for routes without params. */
+  prerender?: boolean;
 }
 
 export interface RoutesConfig {
@@ -195,7 +202,9 @@ export function createApp(config: RoutesConfig, selector = "#app"): void {
   const root = document.querySelector(selector);
   if (!root) throw new Error(`[thunderts] Mount element "${selector}" not found`);
   const App = createRouter(config);
-  render(<App />, root);
+  // Prerendered pages end with preact-iso's isodata marker: reuse their HTML.
+  if (root.querySelector('script[type="isodata"]')) hydrate(<App />, root);
+  else render(<App />, root);
 }
 
 function PageBoundary({

@@ -1,8 +1,11 @@
 import { resolve } from "node:path";
-import type { PluginOption, UserConfig } from "vite";
+import type { PluginOption, ResolvedConfig, UserConfig } from "vite";
 import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
 import { type AutoImporter, createAutoImporter } from "../auto-imports.js";
+import { type PrerenderOptions, prerenderApp } from "./prerender.js";
+
+export type { PrerenderOptions } from "./prerender.js";
 
 export interface ThunderViteOptions {
   /** Backend URL that `/api` is proxied to in dev. Default `http://localhost:3001`. */
@@ -18,6 +21,16 @@ export interface ThunderViteOptions {
    * without importing them. Writes `thunder-env.d.ts` for the types. Default `true`.
    */
   autoImport?: boolean;
+  /**
+   * Render every route to static HTML after `vite build`, for SEO and link previews.
+   * Default `true`. Dynamic routes need `generateStaticParams` in `routes.ts`.
+   */
+  prerender?: boolean | PrerenderOptions;
+  /**
+   * Public URL of the site, e.g. `https://docs.example.com`. Used for canonical links,
+   * `og:url` and `sitemap.xml`. Defaults to `THUNDER_SITE_URL`, then Vercel's production URL.
+   */
+  siteUrl?: string;
   /** Import alias for `src/`. Default `"@"`, so `@/lib/api` is `src/lib/api`. `false` turns it off. */
   alias?: string | false;
 }
@@ -36,6 +49,13 @@ export function thunder(options: ThunderViteOptions = {}): PluginOption[] {
 
   const alias = options.alias ?? "@";
   let importer: AutoImporter | undefined;
+  let resolved: ResolvedConfig | undefined;
+  const prerender = options.prerender === false ? undefined : options.prerender === true ? {} : (options.prerender ?? {});
+  const siteUrl =
+    options.siteUrl ??
+    process.env.THUNDER_SITE_URL ??
+    // Vercel sets this during builds.
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
 
   return [
     options.autoImport === false
@@ -53,6 +73,20 @@ export function thunder(options: ThunderViteOptions = {}): PluginOption[] {
             return out ? { code: out.code, map: null } : null;
           },
         },
+    prerender
+      ? {
+          name: "thunderts:prerender",
+          apply: "build",
+          configResolved(config) {
+            resolved = config;
+          },
+          async closeBundle() {
+            // Only the client build, never the dev server started for prerendering.
+            if (!resolved || resolved.build.ssr || process.env.THUNDER_PRERENDERING) return;
+            await prerenderApp(resolved, prerender, siteUrl);
+          },
+        }
+      : null,
     preact(),
     options.tailwind === false ? null : tailwindcss(),
     {

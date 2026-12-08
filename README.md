@@ -25,9 +25,11 @@ ThunderTS/
 │     ├─ server/             defineEndpoints, endpoint, defineMiddleware, createServer, HttpError
 │     ├─ vite/               thunder() Vite plugin (Preact, Tailwind, /api proxy, auto-imports, @/ alias)
 │     ├─ auto-imports.ts     names that need no import, shared by Vite and Jest
+│     ├─ prerender.tsx       build-time static HTML, sitemap and robots.txt
 │     └─ shared/types.ts     types shared by both sides
 ├─ apps/docs/                documentation site (Markdown in src/content)
 ├─ apps/web/                 frontend
+│  ├─ public/               static files served at /
 │  └─ src/
 │     ├─ routes.ts           ← all routes
 │     ├─ layouts/root.tsx
@@ -151,6 +153,9 @@ export default function Users() {
 | `export const metadata`, `useMetadata()` | `metadata`, `generateMetadata` |
 | `THUNDER_PUBLIC_*` env variables | `NEXT_PUBLIC_*` |
 | `@/` alias for `src/` | `@/` |
+| Static HTML per route at build time, with `generateStaticParams` | Static rendering |
+| `sitemap.xml`, `robots.txt`, canonical and Open Graph tags | `sitemap`, `robots`, `metadata` |
+| `apps/web/public/` served at `/` | `public/` |
 
 The `thunder()` Vite plugin adds the missing imports at compile time, and writes `thunder-env.d.ts` (commit it) so TypeScript knows the globals. Jest does the same through `preset({ autoImport: true })`. A local declaration or import always wins. Details: `apps/docs/src/content/essentials.md`.
 
@@ -208,7 +213,7 @@ Missing params, wrong bodies and unknown endpoints are compile errors. `Date` fi
 | --- | --- |
 | `pnpm dev` | Build core, then run core (watch), web (3000), API (3001) and docs (3002) |
 | `pnpm build` | Build core, API (`tsc`) and web (`vite build`) |
-| `pnpm start` | Run the built API. It also serves `apps/web/dist` with SPA fallback |
+| `pnpm start` | Run the built API. It also serves `apps/web/dist`: prerendered pages, then the SPA shell |
 | `pnpm typecheck` | Typecheck every package with TypeScript 7 |
 | `pnpm lint` | ESLint with type-aware rules (`lint:fix` to autofix) |
 | `pnpm test` | Jest for every package (`test:watch`, `test:coverage`) |

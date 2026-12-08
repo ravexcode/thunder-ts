@@ -110,3 +110,22 @@ export function toPlainText(source: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** First paragraph as plain text, cut to about 160 characters: the page's meta description. */
+export function describe(source: string, max = 160): string {
+  const paragraph =
+    source
+      .replace(/```[\s\S]*?```/g, "")
+      .split(/\n\s*\n/)
+      .map((block) => block.trim())
+      .find((block) => block && !/^(#|\||>|-|\*|\d+\.|<)/.test(block)) ?? "";
+  const text = paragraph
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.]$/, "")}…`;
+}

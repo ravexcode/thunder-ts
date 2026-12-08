@@ -35,4 +35,8 @@ pnpm --filter @thunderts/api db:deploy
 
 ## Docs
 
-The docs build to static files in `apps/docs/dist`. Host them on any static host with a fallback to `index.html`.
+The docs build to static files in `apps/docs/dist`, one prerendered HTML file per page, plus `404.html`, `sitemap.xml` and `robots.txt`. Every docs URL is prerendered, so no SPA fallback is needed.
+
+On Vercel, create a project with the root directory `apps/docs`. `apps/docs/vercel.json` installs the workspace, builds `@thunderts/core` and then the docs. Set `THUNDER_SITE_URL` to your custom domain. Without it, the build uses the Vercel production URL.
+
+For a frontend with dynamic routes that are not prerendered, rewrite unknown paths to `/200.html` on the host.

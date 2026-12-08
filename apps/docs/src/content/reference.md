@@ -19,7 +19,7 @@
 
 | Export | Signature |
 | --- | --- |
-| `defineRoutes` | `(config) => config` |
+| `defineRoutes` | `(config) => config`. Routes take `path`, `page`, `title?`, `metadata?`, `generateStaticParams?`, `prerender?` |
 | `createApp` | `(config, selector = "#app") => void` |
 | `createRouter` | `(config) => ComponentType`. The app component, for tests |
 | `createApi` | `<Endpoints>(options?) => { api, useApi }` |
@@ -53,9 +53,9 @@ Everything above, the Preact hooks and `@thunderts/ui` can be used without impor
 
 | Export | Signature |
 | --- | --- |
-| `thunder` | `({ port?, apiTarget?, apiPrefix?, tailwind?, autoImport?, alias? }) => Plugin[]` |
+| `thunder` | `({ port?, apiTarget?, apiPrefix?, tailwind?, autoImport?, alias?, prerender?, siteUrl? }) => Plugin[]` |
 
-Defaults: port `3000`, API target `http://localhost:3001` (or `THUNDER_API_URL`), prefix `/api`, auto-imports on, alias `@` for `src/`. Variables starting with `THUNDER_PUBLIC_` or `VITE_` reach the browser.
+Defaults: port `3000`, API target `http://localhost:3001` (or `THUNDER_API_URL`), prefix `/api`, auto-imports on, alias `@` for `src/`, prerendering on, `siteUrl` from `THUNDER_SITE_URL`. Variables starting with `THUNDER_PUBLIC_` or `VITE_` reach the browser.
 
 ## @thunderts/core/types
 

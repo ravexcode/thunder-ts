@@ -112,6 +112,24 @@ describe("static frontend", () => {
     await web.close();
     fs.rmSync(dir, { recursive: true });
   });
+
+  it("serves prerendered pages and the 200.html shell for the rest", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "thunder-static-"));
+    fs.writeFileSync(path.join(dir, "index.html"), "home");
+    fs.writeFileSync(path.join(dir, "200.html"), "shell");
+    fs.mkdirSync(path.join(dir, "docs/intro"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "docs/intro/index.html"), "intro");
+    const web = await createServer({ endpoints: {}, staticDir: dir, fastify: { logger: false } });
+
+    expect((await web.inject({ url: "/" })).body).toBe("home");
+    expect((await web.inject({ url: "/docs/intro" })).body).toBe("intro");
+    expect((await web.inject({ url: "/docs/intro?x=1" })).body).toBe("intro");
+    expect((await web.inject({ url: "/users/42" })).body).toBe("shell");
+    expect((await web.inject({ url: "/../../etc/passwd" })).body).toBe("shell");
+
+    await web.close();
+    fs.rmSync(dir, { recursive: true });
+  });
 });
 
 describe("defineEndpoints", () => {

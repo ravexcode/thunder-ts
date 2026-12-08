@@ -24,6 +24,10 @@
     "./auto-imports": {
       "types": "./dist/auto-imports.d.ts",
       "default": "./dist/auto-imports.js"
+    },
+    "./prerender": {
+      "types": "./dist/prerender.d.ts",
+      "default": "./dist/prerender.js"
     }
   },
   "files": [

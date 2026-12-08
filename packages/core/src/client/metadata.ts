@@ -50,6 +50,11 @@ let order = 0;
 let titleTemplate = "%s";
 let defaultTitle: string | undefined;
 
+/** Clear every layer. Used between pages when prerendering. */
+export function resetMetadata(): void {
+  layers.clear();
+}
+
 /** Restore values: element → original content, or `null` when Thunder created it. */
 const touched = new Map<Element, string | null>();
 
@@ -190,6 +195,9 @@ export function useMetadataLayer(metadata: Metadata, priority: number): void {
   id.current ??= Symbol("metadata");
   const key = JSON.stringify(metadata);
 
+  // Prerendering runs no effects, so register while rendering.
+  if (typeof window === "undefined") setMetadataLayer(id.current, metadata, priority);
+
   useLayoutEffect(() => {
     setMetadataLayer(id.current!, JSON.parse(key) as Metadata, priority);
   }, [key, priority]);
@@ -208,4 +216,59 @@ export function useMetadataLayer(metadata: Metadata, priority: number): void {
  */
 export function useMetadata(metadata: Metadata): void {
   useMetadataLayer(metadata, DYNAMIC_PRIORITY);
+}
+
+/* ---------- static HTML ---------- */
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export interface HeadTag {
+  /** `name`, `property` or `rel` plus its value, so callers can drop duplicates. */
+  key: { attr: "name" | "property" | "rel"; value: string } | { attr: "title" };
+  html: string;
+}
+
+/**
+ * The `<head>` tags for some metadata, for prerendered HTML. `siteUrl` and `path` fill in
+ * `canonical` and `og:url` when the metadata does not set them.
+ */
+export function renderHead(metadata: Metadata, options: { siteUrl?: string; path?: string } = {}): HeadTag[] {
+  const tags: HeadTag[] = [];
+  const url = options.siteUrl && options.path ? `${options.siteUrl.replace(/\/+$/, "")}${options.path}` : undefined;
+  const meta = (attr: "name" | "property", key: string, value: string | undefined) => {
+    if (value !== undefined)
+      tags.push({ key: { attr, value: key }, html: `<meta ${attr}="${key}" content="${escapeHtml(value)}">` });
+  };
+
+  const title = resolveTitle(metadata.title);
+  if (title !== undefined) tags.push({ key: { attr: "title" }, html: `<title>${escapeHtml(title)}</title>` });
+  meta("name", "description", metadata.description);
+  meta("name", "keywords", list(metadata.keywords));
+  meta("name", "author", list(metadata.authors));
+  meta("name", "robots", robots(metadata.robots));
+  meta("name", "theme-color", metadata.themeColor);
+  const canonical = metadata.canonical ?? url;
+  if (canonical) {
+    tags.push({ key: { attr: "rel", value: "canonical" }, html: `<link rel="canonical" href="${escapeHtml(canonical)}">` });
+  }
+
+  const og = metadata.openGraph ?? {};
+  meta("property", "og:title", og.title ?? title);
+  meta("property", "og:description", og.description ?? metadata.description);
+  meta("property", "og:url", og.url ?? url);
+  meta("property", "og:site_name", og.siteName);
+  meta("property", "og:image", first(og.images));
+  meta("property", "og:type", og.type ?? "website");
+  meta("property", "og:locale", og.locale);
+
+  const tw = metadata.twitter ?? {};
+  meta("name", "twitter:card", tw.card ?? (first(og.images) ? "summary_large_image" : undefined));
+  meta("name", "twitter:title", tw.title);
+  meta("name", "twitter:description", tw.description);
+  meta("name", "twitter:site", tw.site);
+  meta("name", "twitter:creator", tw.creator);
+  meta("name", "twitter:image", first(tw.images));
+  return tags;
 }

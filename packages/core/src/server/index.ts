@@ -176,8 +176,8 @@ export async function createServer(options: ThunderServerOptions): Promise<Fasti
 
   app.setNotFoundHandler((request, reply) => {
     const isApi = request.url === prefix || request.url.startsWith(`${prefix}/`);
-    if (hasStatic && request.method === "GET" && !isApi) {
-      return reply.type("text/html").sendFile("index.html");
+    if (hasStatic && staticDir && request.method === "GET" && !isApi) {
+      return reply.type("text/html").sendFile(pageFor(staticDir, request.url));
     }
     return reply.status(404).send({ error: `Route ${request.method} ${request.url} not found` });
   });
@@ -239,6 +239,22 @@ function toFastifyHandler(def: AnyEndpointDef, middleware: Middleware[] = []): R
     reply.status(ep?.status ?? 200);
     return result;
   };
+}
+
+/**
+ * HTML file for a frontend URL: the prerendered `<path>/index.html` when it exists, else the
+ * SPA shell (`200.html` from prerendering, or `index.html`).
+ */
+export function pageFor(staticDir: string, url: string): string {
+  let clean: string;
+  try {
+    clean = decodeURIComponent(url.split(/[?#]/)[0]);
+  } catch {
+    clean = "/";
+  }
+  const file = path.resolve(staticDir, `.${path.posix.normalize(clean)}`, "index.html");
+  if (file.startsWith(staticDir + path.sep) && fs.existsSync(file)) return path.relative(staticDir, file);
+  return fs.existsSync(path.join(staticDir, "200.html")) ? "200.html" : "index.html";
 }
 
 function runParser<T>(parser: Parser<T>, input: unknown): T {
