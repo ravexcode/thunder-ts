@@ -54,6 +54,27 @@ export async function show({ params }: Context<"/users/:id">) {
 }
 ```
 
+## Middleware
+
+`api/middleware.ts` runs around every endpoint, like `middleware.ts` in Next.js. Call `next()` to run the endpoint and get its result. Return early to answer yourself, or throw an `HttpError`.
+
+```ts
+import { defineMiddleware, unauthorized } from "@thunderts/core/server";
+
+export const middleware = defineMiddleware(async ({ method, path, request, reply }, next) => {
+  if (path.startsWith("/api/admin") && !request.headers.authorization) throw unauthorized();
+
+  const start = performance.now();
+  try {
+    return await next();
+  } finally {
+    reply.header("Server-Timing", `app;dur=${(performance.now() - start).toFixed(1)}`);
+  }
+});
+```
+
+Pass it to the server with `createServer({ endpoints, middleware })`. An array runs in order, the first one outermost.
+
 ## The server
 
 `main.ts` builds and starts Fastify:
@@ -61,6 +82,7 @@ export async function show({ params }: Context<"/users/:id">) {
 ```ts
 const app = await createServer({
   endpoints,
+  middleware,
   prefix: "/api",
   staticDir: path.resolve(here, "../../web/dist"),
 });
@@ -70,6 +92,7 @@ await startServer(app);
 | Option | Default | Purpose |
 | --- | --- | --- |
 | `endpoints` | required | The map from `endpoints.ts` |
+| `middleware` | none | One middleware or an array. See above |
 | `prefix` | `/api` | URL prefix for every endpoint |
 | `staticDir` | none | Built frontend, served with SPA fallback |
 | `cors` | off | `true` or `@fastify/cors` options |

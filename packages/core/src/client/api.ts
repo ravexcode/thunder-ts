@@ -62,7 +62,8 @@ export interface QueryState<T> {
  */
 export function createApi<E>(options: ApiClientOptions = {}) {
   const baseUrl = (options.baseUrl ?? "/api").replace(/\/+$/, "");
-  const doFetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+  // Looked up on each call, so fetch can be mocked or polyfilled after the client is created.
+  const doFetch: typeof fetch = (input, init) => (options.fetch ?? globalThis.fetch)(input, init);
 
   async function api<K extends keyof E & EndpointKey>(
     key: K,

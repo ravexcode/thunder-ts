@@ -22,7 +22,7 @@ ThunderTS/
 ├─ packages/core/            @thunderts/core: the framework
 │  └─ src/
 │     ├─ client/             defineRoutes, createApp, createApi, Link, ThunderImage, Script, Form, router hooks, metadata
-│     ├─ server/             defineEndpoints, endpoint, createServer, HttpError
+│     ├─ server/             defineEndpoints, endpoint, defineMiddleware, createServer, HttpError
 │     ├─ vite/               thunder() Vite plugin (Preact, Tailwind, /api proxy, auto-imports, @/ alias)
 │     ├─ auto-imports.ts     names that need no import, shared by Vite and Jest
 │     └─ shared/types.ts     types shared by both sides
@@ -51,9 +51,9 @@ cd my-app
 pnpm dev
 ```
 
-`npm create thunder-ts@latest my-app` works too. The CLI copies the template, installs dependencies, builds the framework, creates and seeds the database, and makes the first git commit. Options: `--no-install`, `--no-git`, `--no-seed`, `--yes`.
+The default template is a clicker: each click calls the API, and the page counts requests and response times. `--blank` gives the same setup with an empty page. `npm create thunder-ts@latest my-app` works too. The CLI copies the template, installs dependencies, builds the framework, creates the database, and makes the first git commit. Options: `--blank`, `--no-install`, `--no-git`, `--yes`.
 
-The CLI lives in `packages/create-thunder-ts`. `pnpm pack` there copies this repo's tracked files into `template/` and builds the package.
+The CLI lives in `packages/create-thunder-ts`. The template apps live in its `templates/default` and `templates/blank`. `pnpm pack` there copies this repo's tracked files into `template/<name>/`, swaps the demo app for the template's files, and builds the package.
 
 ## Install from this repository
 

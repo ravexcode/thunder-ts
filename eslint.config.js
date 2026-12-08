@@ -12,6 +12,8 @@ export default tseslint.config(
       "**/coverage/**",
       "apps/api/src/generated/**",
       "packages/create-thunder-ts/template/**",
+      // Checked inside generated apps, where their workspace and tsconfig exist.
+      "packages/create-thunder-ts/templates/**",
       "apps/api/prisma/migrations/**",
     ],
   },

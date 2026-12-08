@@ -7,6 +7,7 @@
 | `defineEndpoints` | `(endpoints) => endpoints`. Keys are `"METHOD /path"` |
 | `endpoint` | `({ body?, query?, status?, handler }) => Endpoint` |
 | `createServer` | `(options) => Promise<FastifyInstance>` |
+| `defineMiddleware` | `((ctx, next) => result) => Middleware`. `ctx` has `method`, `path`, `request`, `reply` |
 | `startServer` | `(app, { port?, host? }) => Promise<void>` |
 | `listEndpoints` | `(endpoints, prefix?) => string[]`. Prints the endpoint table |
 | `HttpError` | `new HttpError(status, message, details?)` |

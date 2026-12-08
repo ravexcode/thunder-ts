@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
@@ -17,10 +18,13 @@ ${gold("⚡ create-thunder-ts")}
 Usage:
   pnpm create thunder-ts [directory] [options]
 
+Templates:
+  default        A clicker: each click calls the API and shows the response time.
+  --blank        The same project setup with an empty page and only GET /health.
+
 Options:
   --no-install   Copy the files only. Skip pnpm install and database setup.
   --no-git       Do not create a git repository.
-  --no-seed      Do not add demo data.
   -y, --yes      Use defaults, ask nothing.
   -h, --help     Show this help.
 `;
@@ -59,6 +63,7 @@ async function main(): Promise<void> {
       "no-git": { type: "boolean" },
       seed: { type: "boolean", default: true },
       "no-seed": { type: "boolean" },
+      blank: { type: "boolean" },
       yes: { type: "boolean", short: "y" },
       help: { type: "boolean", short: "h" },
     },
@@ -82,10 +87,16 @@ async function main(): Promise<void> {
     console.error(red(`✗ ${targetDir} is not empty. Pick another directory.`));
     process.exit(1);
   }
-  const name = toPackageName(dir);
-  const templateDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../template");
+  let template = values.blank ? "blank" : "default";
+  if (interactive && !values.blank) {
+    const answer = (await ask("Template: default (clicker) or blank?", "default")).toLowerCase();
+    template = answer.startsWith("b") ? "blank" : "default";
+  }
 
-  step(`Creating ${gold(name)} in ${targetDir}`);
+  const name = toPackageName(dir);
+  const templateDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../template", template);
+
+  step(`Creating ${gold(name)} in ${targetDir} ${dim(`(${template} template)`)}`);
   scaffold({ templateDir, targetDir, name });
 
   if (install) {
@@ -102,7 +113,8 @@ async function main(): Promise<void> {
       ["Generating the Prisma client", ["exec", "prisma", "generate"], "apps/api"],
       ["Creating the database", ["exec", "prisma", "migrate", "deploy"], "apps/api"],
     ];
-    if (seed) steps.push(["Seeding demo data", ["--filter", "@thunderts/api", "db:seed"], "."]);
+    const hasSeed = fs.existsSync(path.join(targetDir, "apps/api/prisma/seed.ts"));
+    if (seed && hasSeed) steps.push(["Seeding demo data", ["--filter", "@thunderts/api", "db:seed"], "."]);
     for (const [label, args, cwd] of steps) {
       step(label);
       const ok = run("pnpm", args, path.join(targetDir, cwd), label !== "Installing dependencies");

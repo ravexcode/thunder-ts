@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@thunderts/ui/theme.css";
+
+/* Let Tailwind see the classes used inside the shared UI package. */
+@source "../../../packages/ui/src";
+
+/* Your global styles go here. */

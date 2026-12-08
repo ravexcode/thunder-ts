@@ -1,0 +1,14 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// Total clicks from the home page.
+model Counter {
+  id    Int @id
+  value Int @default(0)
+}

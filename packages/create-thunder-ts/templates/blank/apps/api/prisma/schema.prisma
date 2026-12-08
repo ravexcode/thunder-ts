@@ -1,0 +1,16 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Add your models here, then run `pnpm db:migrate`. For example:
+//
+// model Note {
+//   id        Int      @id @default(autoincrement())
+//   text      String
+//   createdAt DateTime @default(now())
+// }

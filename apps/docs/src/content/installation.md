@@ -12,13 +12,15 @@ pnpm dev
 
 > **Note:** The `create-thunder-ts` package is built and tested but not published to npm yet. Until it is, use the installer script below.
 
-The command copies the template, installs dependencies, builds the framework, creates and seeds the database, and makes the first git commit.
+The command copies the template, installs dependencies, builds the framework, creates the database, and makes the first git commit.
+
+The default template is a clicker: each click on the home page calls the API, and the page counts the requests and shows their response times. Add `--blank` for the same setup with an empty page and a single `GET /api/health` endpoint. Both come with `pages/home.tsx`, `routes.ts`, `global.css`, `api/endpoints.ts` and `api/middleware.ts`.
 
 | Option | Effect |
 | --- | --- |
+| `--blank` | Use the blank template |
 | `--no-install` | Copy the files only |
 | `--no-git` | Do not create a git repository |
-| `--no-seed` | Skip the demo data |
 | `-y`, `--yes` | Use defaults, ask nothing |
 
 ## With the installer script

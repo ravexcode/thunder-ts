@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   conflict,
   createServer,
+  defineMiddleware,
   defineEndpoints,
   endpoint,
   HttpError,
@@ -121,5 +122,44 @@ describe("defineEndpoints", () => {
 
   it("lists endpoints with the prefix", () => {
     expect(listEndpoints({ "GET /": 0, "POST /users": 0 })).toEqual(["GET    /api", "POST   /api/users"]);
+  });
+});
+
+describe("middleware", () => {
+  it("runs around endpoints in order and can change the response", async () => {
+    const calls: string[] = [];
+    const app = await createServer({
+      fastify: { logger: false },
+      endpoints: defineEndpoints({ "GET /ping": () => (calls.push("handler"), { pong: true }) }),
+      middleware: [
+        defineMiddleware(async ({ reply, path }, next) => {
+          calls.push(`outer ${path}`);
+          const result = await next();
+          reply.header("x-timed", "1");
+          return result;
+        }),
+        defineMiddleware((_ctx, next) => (calls.push("inner"), next())),
+      ],
+    });
+    const res = await app.inject({ url: "/api/ping?x=1" });
+    expect(res.json()).toEqual({ pong: true });
+    expect(res.headers["x-timed"]).toBe("1");
+    expect(calls).toEqual(["outer /api/ping", "inner", "handler"]);
+    await app.close();
+  });
+
+  it("can answer early or throw", async () => {
+    const app = await createServer({
+      fastify: { logger: false },
+      endpoints: defineEndpoints({ "GET /a": () => ({ a: 1 }), "GET /b": () => ({ b: 1 }) }),
+      middleware: defineMiddleware(({ path }, next) => {
+        if (path === "/api/a") return { blocked: true };
+        if (path === "/api/b") throw new HttpError(401, "No");
+        return next();
+      }),
+    });
+    expect((await app.inject({ url: "/api/a" })).json()).toEqual({ blocked: true });
+    expect((await app.inject({ url: "/api/b" })).statusCode).toBe(401);
+    await app.close();
   });
 });

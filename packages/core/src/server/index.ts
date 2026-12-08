@@ -1,4 +1,6 @@
 import Fastify, {
+  type FastifyReply,
+  type FastifyRequest,
   type FastifyInstance,
   type FastifyServerOptions,
   type RouteHandlerMethod,
@@ -55,6 +57,40 @@ export function endpoint<B = unknown, Q = unknown, R = unknown>(def: {
 }
 
 /* ------------------------------------------------------------------ */
+/* Middleware                                                          */
+/* ------------------------------------------------------------------ */
+
+export interface MiddlewareContext {
+  method: string;
+  /** Path without the query string, e.g. `/api/users/1`. */
+  path: string;
+  request: FastifyRequest;
+  reply: FastifyReply;
+}
+
+/**
+ * Runs around every endpoint. Call `next()` to run the endpoint and get its result.
+ * Return without calling `next()` to answer early, or throw an `HttpError`.
+ */
+export type Middleware = (ctx: MiddlewareContext, next: () => Promise<unknown>) => unknown;
+
+/**
+ * Declare API middleware in `api/middleware.ts`, like Next.js `middleware.ts`.
+ *
+ * ```ts
+ * export const middleware = defineMiddleware(async ({ reply }, next) => {
+ *   const start = performance.now();
+ *   const result = await next();
+ *   reply.header("Server-Timing", `app;dur=${(performance.now() - start).toFixed(1)}`);
+ *   return result;
+ * });
+ * ```
+ */
+export function defineMiddleware(middleware: Middleware): Middleware {
+  return middleware;
+}
+
+/* ------------------------------------------------------------------ */
 /* Errors                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -91,12 +127,15 @@ export interface ThunderServerOptions {
   cors?: boolean | FastifyCorsOptions;
   /** Fastify options (logger, trustProxy, ...). */
   fastify?: FastifyServerOptions;
+  /** Runs around every endpoint, in order. See `defineMiddleware`. */
+  middleware?: Middleware | Middleware[];
   /** Hook to register extra plugins before endpoints are mounted. */
   setup?: (app: FastifyInstance) => void | Promise<void>;
 }
 
 export async function createServer(options: ThunderServerOptions): Promise<FastifyInstance> {
   const prefix = normalizePrefix(options.prefix ?? "/api");
+  const middleware = options.middleware === undefined ? [] : [options.middleware].flat();
   const app = Fastify({ logger: true, ...options.fastify });
 
   if (options.cors) {
@@ -122,7 +161,7 @@ export async function createServer(options: ThunderServerOptions): Promise<Fasti
     (api, _opts, done) => {
       for (const [key, def] of Object.entries(options.endpoints)) {
         const { method, url } = parseKey(key);
-        api.route({ method, url, handler: toFastifyHandler(def) });
+        api.route({ method, url, handler: toFastifyHandler(def, middleware) });
       }
       done();
     },
@@ -173,19 +212,28 @@ export function listEndpoints(endpoints: Record<string, unknown>, prefix = "/api
 /* Internals                                                           */
 /* ------------------------------------------------------------------ */
 
-function toFastifyHandler(def: AnyEndpointDef): RouteHandlerMethod {
+function toFastifyHandler(def: AnyEndpointDef, middleware: Middleware[] = []): RouteHandlerMethod {
   const ep: Endpoint | undefined = isEndpoint(def) ? def : undefined;
   const handler = (ep ? ep.handler : def) as Handler;
 
   return async (request, reply) => {
-    const ctx = {
-      params: (request.params ?? {}) as Record<string, string>,
-      body: ep?.body ? runParser(ep.body, request.body) : request.body,
-      query: ep?.query ? runParser(ep.query, request.query) : request.query,
-      request,
-      reply,
-    };
-    const result = await handler(ctx);
+    // Promise.resolve().then() turns parser errors into rejections the middleware can catch.
+    const run = () =>
+      Promise.resolve().then(() =>
+        handler({
+          params: (request.params ?? {}) as Record<string, string>,
+          body: ep?.body ? runParser(ep.body, request.body) : request.body,
+          query: ep?.query ? runParser(ep.query, request.query) : request.query,
+          request,
+          reply,
+        }),
+      );
+    const mwCtx: MiddlewareContext = { method: request.method, path: request.url.split("?")[0], request, reply };
+    const chain = middleware.reduceRight<() => Promise<unknown>>(
+      (next, mw) => () => Promise.resolve().then(() => mw(mwCtx, next)),
+      run,
+    );
+    const result = await chain();
     if (reply.sent) return reply;
     if (result === undefined) return reply.status(ep?.status ?? 204).send();
     reply.status(ep?.status ?? 200);
