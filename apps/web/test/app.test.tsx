@@ -9,7 +9,15 @@ const users = [
 
 function mockFetch() {
   globalThis.fetch = ((url: string) => {
-    const body = url.startsWith("/api/health") ? { ok: true } : url.startsWith("/api/users") ? users : null;
+    const body = url.startsWith("/api/health")
+      ? { ok: true }
+      : url.startsWith("/api/users/1")
+        ? { ...users[0], posts: [] }
+        : url.startsWith("/api/users/")
+          ? null
+          : url.startsWith("/api/users")
+            ? users
+            : null;
     // jsdom has no Response; the client only needs ok, status and text().
     const status = body ? 200 : 404;
     return Promise.resolve({ ok: status < 400, status, text: () => Promise.resolve(JSON.stringify(body)) });
@@ -47,5 +55,21 @@ describe("routes.ts", () => {
     visit("/ui");
     await screen.findByText(/UI kit/, { selector: "h1" });
     expect(document.title).toBe("UI kit · ThunderTS");
+  });
+
+  it("sets metadata from useMetadata once the data loads", async () => {
+    visit("/users/1");
+    await screen.findByText("ada@example.com");
+    expect(document.title).toBe("Ada Lovelace · ThunderTS");
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+      "content",
+      "Ada Lovelace's profile and posts",
+    );
+  });
+
+  it("renders the 404 page when a page calls notFound()", async () => {
+    visit("/users/999");
+    expect(await screen.findByText("This page does not exist.")).toBeInTheDocument();
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
   });
 });

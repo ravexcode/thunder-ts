@@ -21,9 +21,10 @@ ThunderTS/
 ├─ packages/ui/              @thunderts/ui: Golden Glass design system
 ├─ packages/core/            @thunderts/core: the framework
 │  └─ src/
-│     ├─ client/             defineRoutes, createApp, createApi, useApi
+│     ├─ client/             defineRoutes, createApp, createApi, Link, ThunderImage, Script, Form, router hooks, metadata
 │     ├─ server/             defineEndpoints, endpoint, createServer, HttpError
-│     ├─ vite/               thunder() Vite plugin (Preact + Tailwind + /api proxy)
+│     ├─ vite/               thunder() Vite plugin (Preact, Tailwind, /api proxy, auto-imports, @/ alias)
+│     ├─ auto-imports.ts     names that need no import, shared by Vite and Jest
 │     └─ shared/types.ts     types shared by both sides
 ├─ apps/docs/                documentation site (Markdown in src/content)
 ├─ apps/web/                 frontend
@@ -117,6 +118,41 @@ export default defineRoutes({
 - `:param` segments reach the page as `props.params`. Type them with `PageProps<{ id: string }>`.
 - `layout` wraps every page. `error` renders when a page throws. `notFound` handles unknown URLs.
 - Plain `<a href>` links navigate client-side.
+
+## Essentials, without imports
+
+The Next.js building blocks come built in, and you never import them. Neither Preact hooks nor `@thunderts/ui` components need imports.
+
+```tsx
+export const metadata: Metadata = { title: "Users", description: "Everyone on the team" };
+
+export default function Users() {
+  const [query, setQuery] = useState("");
+  const router = useRouter();
+  return (
+    <Card>
+      <ThunderImage src="/team.jpg" alt="The team" width={800} height={400} preload />
+      <Form action="/search"><Input name="q" value={query} onInput={(e) => setQuery(e.currentTarget.value)} /></Form>
+      <Link href="/users/1" prefetch>Ada</Link>
+      <Button onClick={() => router.push("/users/new")}>Add user</Button>
+    </Card>
+  );
+}
+```
+
+| Feature | Next.js equivalent |
+| --- | --- |
+| `<Link href replace scroll prefetch onNavigate>` | `next/link` |
+| `<ThunderImage src alt width height fill sizes preload placeholder="blur" loader>` | `next/image` |
+| `<Script strategy="afterInteractive" \| "lazyOnload" onLoad onReady>` | `next/script` |
+| `<Form action="/search">` or `<Form action={fn}>` | `next/form` |
+| `useRouter()`, `usePathname()`, `useSearchParams()`, `useParams()` | `next/navigation` |
+| `redirect()`, `notFound()` while rendering | `next/navigation` |
+| `export const metadata`, `useMetadata()` | `metadata`, `generateMetadata` |
+| `THUNDER_PUBLIC_*` env variables | `NEXT_PUBLIC_*` |
+| `@/` alias for `src/` | `@/` |
+
+The `thunder()` Vite plugin adds the missing imports at compile time, and writes `thunder-env.d.ts` (commit it) so TypeScript knows the globals. Jest does the same through `preset({ autoImport: true })`. A local declaration or import always wins. Details: `apps/docs/src/content/essentials.md`.
 
 ## Endpoints: `apps/api/src/api/endpoints.ts`
 

@@ -1,4 +1,3 @@
-import { createApi } from "@thunderts/core/client";
 import type { Endpoints } from "@thunderts/api";
 
 /** Typed against apps/api/src/api/endpoints.ts. */

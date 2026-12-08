@@ -1,6 +1,3 @@
-import type { ComponentChildren } from "preact";
-import { Alert, Badge, Button, Card, CardText, CardTitle, IconButton, Input, Spinner } from "@thunderts/ui";
-
 const gold = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"] as const;
 const ink = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "850", "900", "950"] as const;
 

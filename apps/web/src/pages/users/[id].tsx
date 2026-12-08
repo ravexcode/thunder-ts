@@ -1,11 +1,12 @@
-import type { PageProps } from "@thunderts/core/client";
-import { Alert, Badge, Button, Card, CardText, CardTitle, Spinner } from "@thunderts/ui";
-import { useApi } from "../../lib/api";
+import { useApi } from "@/lib/api";
 
 export default function UserPage({ params }: PageProps<{ id: string }>) {
   const { data: user, error, loading } = useApi("GET /users/:id", { params: { id: params.id } });
+  useMetadata({ title: user?.name, description: user ? `${user.name}'s profile and posts` : undefined });
 
   if (loading) return <Spinner />;
+  // Unknown user: render the 404 page from routes.ts.
+  if (error instanceof ApiError && error.status === 404) notFound();
   if (error || !user) {
     return (
       <div class="space-y-4">

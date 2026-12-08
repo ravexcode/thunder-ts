@@ -1,7 +1,4 @@
-import { useState } from "preact/hooks";
-import { ApiError } from "@thunderts/core/client";
-import { Alert, Badge, Button, Card, Input, Spinner } from "@thunderts/ui";
-import { api, useApi } from "../../lib/api";
+import { api, useApi } from "@/lib/api";
 
 export default function Users() {
   const users = useApi("GET /users", { query: { take: 50 } });
@@ -65,7 +62,7 @@ export default function Users() {
         <ul class="divide-y glass divide-white/10 overflow-hidden rounded-[var(--radius-glass)]">
           {users.data.map((user) => (
             <li key={user.id}>
-              <a href={`/users/${user.id}`} class="flex items-center justify-between px-5 py-4 transition hover:bg-white/5">
+              <Link href={`/users/${user.id}`} class="flex items-center justify-between px-5 py-4 transition hover:bg-white/5">
                 <span class="flex items-center gap-3">
                   <span class="grid size-9 place-items-center rounded-full bg-gold-400/15 text-sm font-semibold text-gold-200 ring-1 ring-gold-400/30">
                     {user.name.charAt(0)}
@@ -78,7 +75,7 @@ export default function Users() {
                 <Badge tone="glass">
                   {user._count.posts} {user._count.posts === 1 ? "post" : "posts"}
                 </Badge>
-              </a>
+              </Link>
             </li>
           ))}
           {users.data.length === 0 && <li class="px-5 py-8 text-center text-sm text-ink-500">No users yet.</li>}

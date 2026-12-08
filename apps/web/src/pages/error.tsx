@@ -1,5 +1,3 @@
-import { Alert, Button } from "@thunderts/ui";
-
 export default function ErrorPage({ error, reset }: { error: unknown; reset: () => void }) {
   return (
     <section class="space-y-4">

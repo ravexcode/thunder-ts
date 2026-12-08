@@ -2,7 +2,6 @@
  * Every frontend route lives here. Pages are lazy-loaded, one chunk each.
  * Params (`:id`) reach the page as `props.params`.
  */
-import { defineRoutes } from "@thunderts/core/client";
 import RootLayout from "./layouts/root";
 import ErrorPage from "./pages/error";
 

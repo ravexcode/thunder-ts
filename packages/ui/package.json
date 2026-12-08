@@ -21,5 +21,31 @@
   "devDependencies": {
     "preact": "^11.3.0",
     "typescript": "^7.0.2"
+  },
+  "thunderts": {
+    "autoImport": {
+      "imports": [
+        "Alert",
+        "Backdrop",
+        "Watermark",
+        "Badge",
+        "Button",
+        "buttonClass",
+        "IconButton",
+        "Card",
+        "CardText",
+        "CardTitle",
+        "Input",
+        "Spinner",
+        "cx"
+      ],
+      "types": [
+        "BadgeTone",
+        "ButtonProps",
+        "ButtonSize",
+        "ButtonVariant",
+        "InputProps"
+      ]
+    }
   }
 }

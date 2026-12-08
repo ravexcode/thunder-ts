@@ -1,5 +1,5 @@
-import { Badge, Button, Card, CardText, CardTitle } from "@thunderts/ui";
-import { useApi } from "../lib/api";
+
+import { useApi } from "@/lib/api";
 
 const features = [
   { title: "routes.ts", text: "Every page in one file. Lazy chunks, layouts, titles and a 404 page." },

@@ -13,11 +13,17 @@
     "types": [
       "vite/client"
     ],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
   "include": [
     "src",
     "test",
-    "vite.config.ts"
+    "vite.config.ts",
+    "thunder-env.d.ts"
   ]
 }

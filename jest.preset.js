@@ -1,8 +1,11 @@
 // Shared Jest settings. Tests run as native ES modules (the repo is "type": "module"),
 // TypeScript and TSX are compiled by SWC, so no TypeScript compiler API is needed.
 
-/** @param {{ environment?: "node" | "jsdom" }} [options] */
-export function preset({ environment = "node" } = {}) {
+/**
+ * @param {{ environment?: "node" | "jsdom", autoImport?: boolean }} [options]
+ * `autoImport` adds the imports the ThunderTS Vite plugin adds (hooks, Link, @thunderts/ui...).
+ */
+export function preset({ environment = "node", autoImport = false } = {}) {
   /** @type {import("jest").Config} */
   const config = {
     testEnvironment: environment,
@@ -12,10 +15,10 @@ export function preset({ environment = "node" } = {}) {
     // create-thunder-ts ships a copy of the repo in template/; keep Jest out of it.
     modulePathIgnorePatterns: ["<rootDir>/template/"],
     // Source uses NodeNext-style "./file.js" imports that point at .ts files.
-    moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
+    moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1", "^@/(.*)$": "<rootDir>/src/$1" },
     transform: {
       "^.+\\.(t|j)sx?$": [
-        "@swc/jest",
+        autoImport ? new URL("./jest.transform.js", import.meta.url).pathname : "@swc/jest",
         {
           jsc: {
             parser: { syntax: "typescript", tsx: true },

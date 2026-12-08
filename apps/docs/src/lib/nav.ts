@@ -21,6 +21,7 @@ export const nav: NavSection[] = [
     title: "Core concepts",
     pages: [
       { slug: "routing", title: "Routing: routes.ts" },
+      { slug: "essentials", title: "Essentials: Link, Image, metadata" },
       { slug: "endpoints", title: "Endpoints: api/endpoints.ts" },
       { slug: "validation-and-errors", title: "Validation and errors" },
       { slug: "api-client", title: "Typed API client" },

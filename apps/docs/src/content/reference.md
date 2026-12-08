@@ -26,14 +26,35 @@
 | `useLocation` | `{ path, url, query, route(url) }` |
 | `useRoute` | `{ params, path, query }` of the current route |
 | `PageProps<Params>` | Props a page receives |
+| `Link` | `<Link href replace? scroll? prefetch? onNavigate?>`. Client-side link with prefetching |
+| `ThunderImage` | `<ThunderImage src alt width? height? fill? sizes? preload? placeholder? loader?>` |
+| `Script` | `<Script src? id? strategy? onLoad? onReady? onError?>`. Loads a script once |
+| `Form` | `<Form action replace? scroll? prefetch?>`. `action` is a URL or `(data: FormData) => void` |
+| `useRouter` | `{ push, replace, back, forward, refresh, prefetch }` |
+| `usePathname` | `() => string` |
+| `useSearchParams` | `() => URLSearchParams` |
+| `useParams` | `<T>() => T` |
+| `redirect` | `(url, type = "replace") => never`. Call while rendering |
+| `notFound` | `() => never`. Renders the `notFound` page |
+| `useMetadata` | `(metadata: Metadata) => void` |
+| `Metadata` | `title`, `description`, `keywords`, `authors`, `robots`, `canonical`, `themeColor`, `openGraph`, `twitter` |
+
+Everything above, the Preact hooks and `@thunderts/ui` can be used without imports. See [Essentials](/docs/essentials).
+
+## @thunderts/core/auto-imports
+
+| Export | Signature |
+| --- | --- |
+| `createAutoImporter` | `({ root, imports? }) => { transform, names, declarations, writeDeclarations }` |
+| `injectImports` | `(code, names) => string \| null` |
 
 ## @thunderts/core/vite
 
 | Export | Signature |
 | --- | --- |
-| `thunder` | `({ port?, apiTarget?, apiPrefix?, tailwind? }) => Plugin[]` |
+| `thunder` | `({ port?, apiTarget?, apiPrefix?, tailwind?, autoImport?, alias? }) => Plugin[]` |
 
-Defaults: port `3000`, API target `http://localhost:3001` (or `THUNDER_API_URL`), prefix `/api`.
+Defaults: port `3000`, API target `http://localhost:3001` (or `THUNDER_API_URL`), prefix `/api`, auto-imports on, alias `@` for `src/`. Variables starting with `THUNDER_PUBLIC_` or `VITE_` reach the browser.
 
 ## @thunderts/core/types
 

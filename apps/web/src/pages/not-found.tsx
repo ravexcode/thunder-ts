@@ -1,5 +1,3 @@
-import { Button } from "@thunderts/ui";
-
 export default function NotFound() {
   return (
     <section class="space-y-6 py-16 text-center">

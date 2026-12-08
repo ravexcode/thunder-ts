@@ -1,7 +1,7 @@
 {
   "name": "@thunderts/core",
   "version": "0.1.0",
-  "description": "ThunderTS framework core: file-declared routes (routes.ts) and endpoints (api/endpoints.ts).",
+  "description": "ThunderTS framework core: routes.ts, api/endpoints.ts, Next.js-style components and auto-imports.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -20,6 +20,10 @@
     "./types": {
       "types": "./dist/shared/types.d.ts",
       "default": "./dist/shared/types.js"
+    },
+    "./auto-imports": {
+      "types": "./dist/auto-imports.d.ts",
+      "default": "./dist/auto-imports.js"
     }
   },
   "files": [
@@ -38,7 +42,8 @@
     "@tailwindcss/vite": "^4.3.5",
     "fastify": "^5.12.8",
     "preact-iso": "^2.12.2",
-    "preact-render-to-string": "^6.8.3"
+    "preact-render-to-string": "^6.8.3",
+    "unimport": "^7.0.3"
   },
   "peerDependencies": {
     "preact": "^11.3.0",
